@@ -57,8 +57,8 @@ export function demandFor({ programme, university }: Bundle, careers: Careers | 
 }
 
 /**
- * 1 when a linked occupation is in demand here. 0 when it is linked but not listed, and we hold current demand
- * data covering this place. Null when nothing is linked, or the demand data is missing or out of date.
+ * 1 when a linked occupation is in demand here. 0 when it is linked but not listed, and we hold a current list
+ * for this province or region itself (a national list alone isn't exhaustive for a province). Null when nothing is linked, or the demand data is missing or out of date.
  */
 export function demandSignal(bundle: Bundle, careers: Careers | undefined, now: Date): 0 | 1 | null {
   if (!careers?.links.some((l) => l.programme_id === bundle.programme.id)) return null
@@ -67,7 +67,7 @@ export function demandSignal(bundle: Bundle, careers: Careers | undefined, now: 
   const today = now.toISOString().slice(0, 10)
   const covered = careers.demand.some(
     (d) =>
-      (d.region === "" || d.region === region) &&
+      d.region === region &&
       inForce(d.valid_from, d.valid_to, today) &&
       current(d.last_verified_at, now) &&
       careers.occupations.some((o) => o.id === d.occupation_id && o.country === country)

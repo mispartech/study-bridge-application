@@ -118,11 +118,14 @@ describe("in demand, for any country", () => {
     }
   })
 
-  it("is zero when current data covers the place and the linked career isn't in it", () => {
+  it("is zero only when a current list for the province itself leaves the linked career out", () => {
     const { bundle, careers } = setup()
     careers.occupations.push({ ...careers.occupations[0]!, id: "other", code: "11100" })
     careers.demand[0]!.occupation_id = "other"
     expect(demandSignal(bundle, careers, now)).toBe(0)
+    // A national list alone may leave out what the province needs: unknown, not "not in demand".
+    careers.demand[0]!.region = ""
+    expect(demandSignal(bundle, careers, now)).toBeNull()
   })
 })
 
