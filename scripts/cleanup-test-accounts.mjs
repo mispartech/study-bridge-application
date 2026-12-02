@@ -97,5 +97,15 @@ if (!confirm) {
   // Reports emailed to test addresses that never became accounts.
   const stray = must(await db.from("report").delete().like("email", "%@example.com").select("id"), "test reports")
   totals.reports += stray.data.length
+  // Universities an interrupted end-to-end run created and didn't remove. Only ones with no programmes left.
+  const leftovers = must(
+    await db.from("university").select("id, name, programme(id)").like("name", "E2E Test University %").eq("is_demo", false),
+    "test universities"
+  )
+  totals.universities = 0
+  for (const u of leftovers.data.filter((u) => u.programme.length === 0)) {
+    must(await db.from("university").delete().eq("id", u.id), `delete ${u.name}`)
+    totals.universities += 1
+  }
   console.log("\nTotals:", JSON.stringify(totals))
 }
