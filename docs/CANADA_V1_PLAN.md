@@ -116,6 +116,12 @@ Admin Phases 2–3 (alerts, content hub), then 7–9.
 
 ## Status
 
+- Step F: built 5 Dec 2026; data pending.
+  - **Built:** licensing paths (province first, national fallback, or "no licence needed"), city job markets, rent areas, living-cost lines, and opportunities per goal.
+  - **Student side:** a "Life after study" section on programme pages, loaded only when opened to keep the slow-3G budget. Every item shows its source and check date; anything over 120 days old is hidden.
+  - **Admin:** Content and data → Life after study, with one form for all five kinds, audited. It also shows cities missing rent areas.
+  - **Not built:** swapping the city-average rent in the cost total for a chosen area.
+  - **Data still to enter:** licensing for accounting, nursing and engineering per pilot province; 3 rent areas per pilot city; job markets; opportunities.
 - Step E: built 24 Nov 2026; data pending.
   - **Built:**
     - occupations (NOC 2021 and UK SOC 2020), demand by region, work-permit fields of study, and programme-to-occupation links

@@ -255,6 +255,7 @@ export const cityCostRow = z.object({
   currency: currencyCode,
   ...content,
   ...timestamps,
+  living_breakdown: json.nullable(),
 })
 
 export const scholarshipRow = z.object({
@@ -635,6 +636,62 @@ export const programmeOccupationRow = z.object({
   created_at: timestamp,
 })
 
+const sourcedContent = { source_url: z.url(), last_verified_at: timestamp, confidence: confidenceLevel, ...timestamps }
+
+export const licensingPathRow = z.object({
+  id: uuid,
+  occupation_id: uuid,
+  region: z.string(),
+  regulated: z.boolean(),
+  regulator: z.string().nullable(),
+  credential: z.string().nullable(),
+  steps: z.array(z.string()),
+  typical_months: z.number().int().nullable(),
+  typical_cost_minor: minor.nullable(),
+  currency: currencyCode.nullable(),
+  local_experience_required: z.boolean().nullable(),
+  foreign_credentials_assessed: z.boolean().nullable(),
+  ...sourcedContent,
+})
+
+export const cityJobMarketRow = z.object({
+  id: uuid,
+  occupation_id: uuid,
+  country: countryCode,
+  city: z.string().min(2),
+  outlook: z.string().min(2),
+  median_wage_minor: minor.nullable(),
+  wage_currency: currencyCode.nullable(),
+  wage_period: z.enum(["hour", "year"]).nullable(),
+  ...sourcedContent,
+})
+
+export const rentAreaRow = z.object({
+  id: uuid,
+  country: countryCode,
+  city: z.string().min(2),
+  area: z.string().min(2),
+  home_type: z.enum(["room", "studio", "one_bed", "two_bed"]),
+  rent_low_minor: minor,
+  rent_high_minor: minor,
+  currency: currencyCode,
+  note: z.string(),
+  ...sourcedContent,
+})
+
+export const opportunityRow = z.object({
+  id: uuid,
+  pathway_key: z.string(),
+  country: countryCode.nullable(),
+  region: z.string(),
+  kind: z.enum(["community", "programme", "professional_body", "event", "incubator", "funding"]),
+  title: z.string().min(3),
+  description: z.string(),
+  url: z.url(),
+  active: z.boolean(),
+  ...sourcedContent,
+})
+
 export const rowSchemas = {
   student_profile: studentProfileRow,
   shortlist: shortlistRow,
@@ -677,6 +734,10 @@ export const rowSchemas = {
   occupation_demand: occupationDemandRow,
   work_permit_field: workPermitFieldRow,
   programme_occupation: programmeOccupationRow,
+  licensing_path: licensingPathRow,
+  city_job_market: cityJobMarketRow,
+  rent_area: rentAreaRow,
+  opportunity: opportunityRow,
 } as const
 
 export type TableName = keyof Database["public"]["Tables"]

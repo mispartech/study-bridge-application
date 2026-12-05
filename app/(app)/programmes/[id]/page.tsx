@@ -5,6 +5,7 @@ import { connection } from "next/server"
 import { Suspense } from "react"
 
 import { ApplyLink } from "@/components/analytics/apply-link"
+import { AfterStudy } from "@/components/match/after-study"
 import { ReportError } from "@/components/match/report-error"
 import { CostSheet } from "@/components/match/cost-sheet"
 import { IncludesEstimates } from "@/components/match/estimated-tag"
@@ -284,6 +285,10 @@ async function Programme({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </Section>
       )}
+
+      <Section title="Life after study">
+        <AfterStudy programmeId={programme.id} goals={profile.goals} />
+      </Section>
 
       <Section title="City and accommodation">
         {cityCosts.map((c) => (

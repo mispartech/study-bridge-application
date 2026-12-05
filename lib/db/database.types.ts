@@ -258,6 +258,7 @@ export type Database = {
           id: string
           is_demo: boolean
           last_verified_at: string
+          living_breakdown: Json | null
           living_monthly_minor: number
           rent_monthly_high_minor: number
           rent_monthly_low_minor: number
@@ -276,6 +277,7 @@ export type Database = {
           id?: string
           is_demo?: boolean
           last_verified_at: string
+          living_breakdown?: Json | null
           living_monthly_minor: number
           rent_monthly_high_minor: number
           rent_monthly_low_minor: number
@@ -293,6 +295,7 @@ export type Database = {
           id?: string
           is_demo?: boolean
           last_verified_at?: string
+          living_breakdown?: Json | null
           living_monthly_minor?: number
           rent_monthly_high_minor?: number
           rent_monthly_low_minor?: number
@@ -306,6 +309,63 @@ export type Database = {
             columns: ["university_id"]
             isOneToOne: false
             referencedRelation: "university"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      city_job_market: {
+        Row: {
+          city: string
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          country: Database["public"]["Enums"]["country_code"]
+          created_at: string
+          id: string
+          last_verified_at: string
+          median_wage_minor: number | null
+          occupation_id: string
+          outlook: string
+          source_url: string
+          updated_at: string
+          wage_currency: string | null
+          wage_period: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          country: Database["public"]["Enums"]["country_code"]
+          created_at?: string
+          id?: string
+          last_verified_at: string
+          median_wage_minor?: number | null
+          occupation_id: string
+          outlook: string
+          source_url: string
+          updated_at?: string
+          wage_currency?: string | null
+          wage_period?: string | null
+        }
+        Update: {
+          city?: string
+          confidence?: Database["public"]["Enums"]["confidence_level"]
+          country?: Database["public"]["Enums"]["country_code"]
+          created_at?: string
+          id?: string
+          last_verified_at?: string
+          median_wage_minor?: number | null
+          occupation_id?: string
+          outlook?: string
+          source_url?: string
+          updated_at?: string
+          wage_currency?: string | null
+          wage_period?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_job_market_occupation_id_fkey"
+            columns: ["occupation_id"]
+            isOneToOne: false
+            referencedRelation: "occupation"
             referencedColumns: ["id"]
           },
         ]
@@ -728,6 +788,75 @@ export type Database = {
         }
         Relationships: []
       }
+      licensing_path: {
+        Row: {
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          created_at: string
+          credential: string | null
+          currency: string | null
+          foreign_credentials_assessed: boolean | null
+          id: string
+          last_verified_at: string
+          local_experience_required: boolean | null
+          occupation_id: string
+          region: string
+          regulated: boolean
+          regulator: string | null
+          source_url: string
+          steps: string[]
+          typical_cost_minor: number | null
+          typical_months: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          created_at?: string
+          credential?: string | null
+          currency?: string | null
+          foreign_credentials_assessed?: boolean | null
+          id?: string
+          last_verified_at: string
+          local_experience_required?: boolean | null
+          occupation_id: string
+          region?: string
+          regulated: boolean
+          regulator?: string | null
+          source_url: string
+          steps?: string[]
+          typical_cost_minor?: number | null
+          typical_months?: number | null
+          updated_at?: string
+        }
+        Update: {
+          confidence?: Database["public"]["Enums"]["confidence_level"]
+          created_at?: string
+          credential?: string | null
+          currency?: string | null
+          foreign_credentials_assessed?: boolean | null
+          id?: string
+          last_verified_at?: string
+          local_experience_required?: boolean | null
+          occupation_id?: string
+          region?: string
+          regulated?: boolean
+          regulator?: string | null
+          source_url?: string
+          steps?: string[]
+          typical_cost_minor?: number | null
+          typical_months?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "licensing_path_occupation_id_fkey"
+            columns: ["occupation_id"]
+            isOneToOne: false
+            referencedRelation: "occupation"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       occupation: {
         Row: {
           code: string
@@ -819,6 +948,66 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "occupation"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity: {
+        Row: {
+          active: boolean
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          country: Database["public"]["Enums"]["country_code"] | null
+          created_at: string
+          description: string
+          id: string
+          kind: string
+          last_verified_at: string
+          pathway_key: string
+          region: string
+          source_url: string
+          title: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          country?: Database["public"]["Enums"]["country_code"] | null
+          created_at?: string
+          description?: string
+          id?: string
+          kind: string
+          last_verified_at: string
+          pathway_key: string
+          region?: string
+          source_url: string
+          title: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          confidence?: Database["public"]["Enums"]["confidence_level"]
+          country?: Database["public"]["Enums"]["country_code"] | null
+          created_at?: string
+          description?: string
+          id?: string
+          kind?: string
+          last_verified_at?: string
+          pathway_key?: string
+          region?: string
+          source_url?: string
+          title?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_pathway_key_fkey"
+            columns: ["pathway_key"]
+            isOneToOne: false
+            referencedRelation: "pathway"
+            referencedColumns: ["key"]
           },
         ]
       }
@@ -1110,6 +1299,58 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rent_area: {
+        Row: {
+          area: string
+          city: string
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          country: Database["public"]["Enums"]["country_code"]
+          created_at: string
+          currency: string
+          home_type: string
+          id: string
+          last_verified_at: string
+          note: string
+          rent_high_minor: number
+          rent_low_minor: number
+          source_url: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          area: string
+          city: string
+          confidence: Database["public"]["Enums"]["confidence_level"]
+          country: Database["public"]["Enums"]["country_code"]
+          created_at?: string
+          currency: string
+          home_type: string
+          id?: string
+          last_verified_at: string
+          note?: string
+          rent_high_minor: number
+          rent_low_minor: number
+          source_url: string
+          updated_at?: string
+        }
+        Update: {
+          area?: string
+          city?: string
+          confidence?: Database["public"]["Enums"]["confidence_level"]
+          country?: Database["public"]["Enums"]["country_code"]
+          created_at?: string
+          currency?: string
+          home_type?: string
+          id?: string
+          last_verified_at?: string
+          note?: string
+          rent_high_minor?: number
+          rent_low_minor?: number
+          source_url?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       report: {
         Row: {

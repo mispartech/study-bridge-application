@@ -17,6 +17,7 @@ import {
   House,
   Inbox,
   Landmark,
+  LifeBuoy,
   ListChecks,
   Mail,
   Menu,
@@ -64,6 +65,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   funding: PiggyBank,
   careers: BriefcaseBusiness,
   institutions: Landmark,
+  after_study: LifeBuoy,
 }
 
 type Staff = { email: string; role: string }

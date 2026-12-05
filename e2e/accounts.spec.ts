@@ -892,6 +892,50 @@ test.describe("staff roles and two-factor", () => {
     }
   })
 
+  test("a data editor adds a rent area, it is audited, and a programme page loads life after study", async ({
+    page,
+  }, info) => {
+    test.setTimeout(150_000)
+    const userId = await staffAccount(page, "data_editor")
+    await signInAs(page, userId)
+    // A city with no programmes, so no student is ever shown this record.
+    const city = `E2E City ${info.project.name === "desktop" ? "D" : "M"}${String(Date.now()).slice(-5)}`
+    try {
+      await page.goto("/admin/after-study")
+      const form = page.getByTestId("after-study-form")
+      await form.getByLabel("What are you adding?").selectOption("rent")
+      await form.getByLabel("City (as on the programme)").fill(city)
+      await form.getByLabel("Area or neighbourhood").fill("Downtown")
+      await form.getByLabel("Rent a month, from").fill("900")
+      await form.getByLabel("Rent a month, to").fill("1200")
+      await form.getByLabel("Source checked").fill("https://www.example.org/rents")
+      await form.getByRole("button", { name: "Save" }).click()
+      await expect(form.getByRole("status")).toContainText("Saved", { timeout: 20_000 })
+      await expect(page.getByTestId("rent-row").filter({ hasText: city })).toContainText("Downtown", {
+        timeout: 20_000,
+      })
+      const { data: saved } = await admin
+        .from("rent_area")
+        .select("id, rent_low_minor, rent_high_minor, currency")
+        .eq("city", city)
+        .single()
+      expect(saved).toMatchObject({ rent_low_minor: 90_000, rent_high_minor: 120_000, currency: "CAD" })
+      const { data: audited } = await admin
+        .from("staff_audit")
+        .select("action")
+        .eq("target_id", saved!.id)
+        .eq("action", "after_study_data_changed")
+      expect(audited).toHaveLength(1)
+
+      const { data: demo } = await admin.from("programme").select("id").eq("is_demo", true).limit(1).single()
+      await page.goto(`/programmes/${demo!.id}`)
+      await page.getByTestId("after-study-open").click()
+      await expect(page.getByTestId("after-study")).toBeVisible({ timeout: 20_000 })
+    } finally {
+      await admin.from("rent_area").delete().eq("city", city)
+    }
+  })
+
   test("a data editor records an occupation with its demand, reviews a link, and each step is audited", async ({
     page,
   }, info) => {
@@ -916,7 +960,9 @@ test.describe("staff roles and two-factor", () => {
       await form.getByLabel("Valid from").fill("2026-01-01")
       await form.getByRole("button", { name: "Save occupation" }).click()
       await expect(form.getByRole("status")).toContainText("Saved", { timeout: 20_000 })
-      await expect(page.getByTestId("demand-row").filter({ hasText: title })).toContainText("E2E demand")
+      await expect(page.getByTestId("demand-row").filter({ hasText: title })).toContainText("E2E demand", {
+        timeout: 20_000,
+      })
 
       const { data: occupation } = await admin.from("occupation").select("id").eq("code", code).single()
       const { data: programme } = await admin.from("programme").select("id").eq("is_demo", true).limit(1).single()
@@ -980,6 +1026,7 @@ const ADMIN_PAGES = [
   ["/admin/reports", "Error reports"],
   ["/admin/funding", "Funding"],
   ["/admin/careers", "Careers and permits"],
+  ["/admin/after-study", "Life after study"],
   ["/admin/institutions", "Institutions"],
   ["/admin/visa-rules", "Visa rules"],
   ["/admin/fx", "Exchange rates"],

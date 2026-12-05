@@ -32,6 +32,7 @@ export type AuditAction =
   | "career_data_changed"
   | "career_link_reviewed"
   | "institution_changed"
+  | "after_study_data_changed"
 
 /**
  * Records one staff action with what changed. The table refuses edits and deletes. Failing to record is

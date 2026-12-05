@@ -50,6 +50,10 @@ describe("schemas match the generated database types", () => {
       occupation_demand: true,
       work_permit_field: true,
       programme_occupation: true,
+      licensing_path: true,
+      city_job_market: true,
+      rent_area: true,
+      opportunity: true,
     }
     expect(Object.keys(rowSchemas).sort()).toEqual(Object.keys(tables).sort())
   })
